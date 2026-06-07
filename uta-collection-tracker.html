@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uta Card Collection Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#C41E3A;--red2:#8B0000;--red-light:#FFE4E8;--red-mid:#FF6B7A;
+  --gold:#D4AF37;--gold-light:#FFF8E7;
+  --bg:#0A0A0F;--bg2:#12121A;--bg3:#1A1A25;--bg4:#22223A;
+  --text:#F5F0FF;--text2:#B8B0CC;--text3:#7A7090;
+  --border:#2A2A40;--border2:#3A3A55;
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.app{max-width:1100px;margin:0 auto;padding:0 16px 60px}
+
+.header{position:relative;padding:32px 0 24px;text-align:center;border-bottom:1px solid var(--border)}
+.header::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:300px;height:2px;background:linear-gradient(90deg,transparent,var(--red),var(--gold),var(--red),transparent)}
+.header-badge{display:inline-block;font-family:'Cinzel',serif;font-size:10px;letter-spacing:4px;color:var(--gold);border:1px solid var(--gold);padding:4px 16px;border-radius:2px;margin-bottom:12px;text-transform:uppercase}
+.header h1{font-family:'Cinzel',serif;font-size:clamp(24px,4vw,40px);font-weight:700;color:#fff;letter-spacing:2px;line-height:1.1}
+.header h1 span{color:var(--red-mid)}
+.header-sub{font-size:13px;color:var(--text3);margin-top:6px;letter-spacing:1px}
+
+.nav{display:flex;gap:2px;padding:16px 0;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav-btn{flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:6px;border:none;background:transparent;color:var(--text3);font-family:'Sarabun',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.nav-btn:hover{background:var(--bg3);color:var(--text)}
+.nav-btn.active{background:var(--red2);color:#fff}
+
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:24px 0}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px 16px;position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,var(--red))}
+.stat-label{font-size:11px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:8px}
+.stat-num{font-family:'Cinzel',serif;font-size:32px;font-weight:700;color:#fff;line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+.progress-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:24px}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.progress-title{font-family:'Cinzel',serif;font-size:13px;color:var(--text2);letter-spacing:1px}
+.progress-pct{font-family:'Cinzel',serif;font-size:24px;font-weight:700;color:var(--gold)}
+.progress-bar-bg{background:var(--bg4);border-radius:999px;height:8px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--red2),var(--red-mid),var(--gold));border-radius:999px;transition:width 0.8s ease}
+.progress-labels{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--text3)}
+
+.section-title{font-family:'Cinzel',serif;font-size:14px;letter-spacing:2px;color:var(--text2);margin:24px 0 16px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-input{flex:1;min-width:140px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Sarabun',sans-serif;font-size:13px;outline:none}
+.filter-input:focus{border-color:var(--red)}
+.filter-select{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;color:var(--text);font-family:'Sarabun',sans-serif;font-size:13px;outline:none;cursor:pointer}
+.filter-select:focus{border-color:var(--red)}
+
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.card-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;cursor:pointer;transition:all 0.2s;position:relative}
+.card-item:hover{border-color:var(--red);transform:translateY(-2px)}
+.card-item.owned{border-color:var(--gold)}
+.card-item.missing-card{opacity:0.55}
+.card-img{width:100%;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(255,255,255,0.05)}
+.card-img-inner{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.card-info{padding:10px}
+.card-num{font-size:10px;color:var(--text3);font-family:'Cinzel',serif;letter-spacing:1px}
+.card-name{font-size:12px;font-weight:600;color:var(--text);margin:2px 0;line-height:1.3}
+.card-set{font-size:10px;color:var(--text3)}
+.rarity-badge{display:inline-block;font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:999px;margin-top:4px;font-weight:600}
+.r-L{background:#1A1A2E;color:#64B5F6;border:1px solid #1565C0}
+.r-C{background:#1A2A1A;color:#81C784;border:1px solid #2E7D32}
+.r-UC{background:#1A1A2E;color:#CE93D8;border:1px solid #6A1B9A}
+.r-R{background:#2A1A00;color:#FFB74D;border:1px solid #E65100}
+.r-SR{background:#2A1500;color:#FF8A65;border:1px solid #BF360C}
+.r-SEC{background:#1A0A0A;color:#F48FB1;border:1px solid #880E4F}
+.r-SP{background:#1A0A1A;color:#CE93D8;border:1px solid #4A148C}
+.r-OP{background:#0A1A0A;color:#A5D6A7;border:1px solid #1B5E20}
+.owned-mark{position:absolute;top:6px;right:6px;width:20px;height:20px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.owned-mark i{font-size:11px;color:#000}
+.dup-badge{position:absolute;top:6px;left:6px;background:var(--red2);color:#fff;border-radius:999px;font-size:9px;padding:2px 6px;font-weight:600}
+
+.upload-area{border:2px dashed var(--border2);border-radius:12px;padding:40px 20px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:20px;background:var(--bg2)}
+.upload-area:hover,.upload-area.drag{border-color:var(--red);background:rgba(196,30,58,0.05)}
+.upload-icon{font-size:48px;color:var(--text3);margin-bottom:12px}
+.upload-text{font-size:14px;color:var(--text2);margin-bottom:4px}
+.upload-sub{font-size:12px;color:var(--text3)}
+#file-input{display:none}
+
+.analysis-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:16px}
+.analysis-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.analysis-field{display:flex;flex-direction:column;gap:4px}
+.analysis-label{font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+.analysis-val{font-size:14px;color:var(--text);font-weight:500;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:6px 10px}
+.analysis-img{width:100%;max-width:160px;aspect-ratio:3/4;background:var(--bg3);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:48px;margin:0 auto 16px;overflow:hidden}
+
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:8px;border:none;font-family:'Sarabun',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:var(--red2)}
+.btn-secondary{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--red);color:var(--text)}
+.btn-gold{background:var(--gold);color:#000}
+.btn-gold:hover{opacity:0.9}
+
+.alert{padding:12px 16px;border-radius:8px;font-size:13px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.alert-warn{background:rgba(212,175,55,0.1);border:1px solid rgba(212,175,55,0.3);color:#D4AF37}
+.alert-success{background:rgba(0,200,100,0.1);border:1px solid rgba(0,200,100,0.3);color:#4CAF50}
+.alert-info{background:rgba(100,150,255,0.1);border:1px solid rgba(100,150,255,0.3);color:#7099FF}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:16px;width:100%;max-width:400px;overflow:hidden;max-height:90vh;overflow-y:auto}
+.modal-header{padding:20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg2)}
+.modal-title{font-family:'Cinzel',serif;font-size:14px;color:#fff;letter-spacing:1px}
+.modal-body{padding:20px}
+.modal-img{width:120px;aspect-ratio:3/4;margin:0 auto 20px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:56px}
+.modal-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px}
+.modal-key{color:var(--text3)}
+.modal-val{color:var(--text);font-weight:500}
+.modal-actions{display:flex;gap:8px;margin-top:16px}
+
+.ai-pulse{display:flex;align-items:center;gap:12px;padding:16px;background:var(--bg3);border-radius:8px;margin:12px 0}
+.ai-dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pulse 1s infinite}
+.ai-dot:nth-child(2){animation-delay:0.2s}
+.ai-dot:nth-child(3){animation-delay:0.4s}
+@keyframes pulse{0%,100%{opacity:0.3;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 18px;font-size:13px;color:var(--text);z-index:9999;transform:translateY(100px);opacity:0;transition:all 0.3s;max-width:280px;box-shadow:0 8px 32px rgba(0,0,0,0.5)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{border-color:rgba(0,200,100,0.4)}
+.toast.warning{border-color:rgba(212,175,55,0.4)}
+
+.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+.empty-state i{font-size:48px;margin-bottom:16px;display:block}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="header-badge">One Piece Card Game</div>
+    <h1>UTA <span>Collection</span></h1>
+    <p class="header-sub">Track · Collect · Complete</p>
+  </div>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showPage('dashboard')" id="nav-dashboard">
+      <i class="ti ti-layout-dashboard"></i> Dashboard
+    </button>
+    <button class="nav-btn" onclick="showPage('collection')" id="nav-collection">
+      <i class="ti ti-cards"></i> คอลเลกชัน
+    </button>
+    <button class="nav-btn" onclick="showPage('missing')" id="nav-missing">
+      <i class="ti ti-list-search"></i> การ์ดที่ขาด
+    </button>
+    <button class="nav-btn" onclick="showPage('upload')" id="nav-upload">
+      <i class="ti ti-upload"></i> อัปโหลดการ์ด
+    </button>
+  </nav>
+
+  <div id="page-dashboard"></div>
+  <div id="page-collection" style="display:none"></div>
+  <div id="page-missing" style="display:none"></div>
+  <div id="page-upload" style="display:none"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const UTA_CARDS = [
+  {id:1,num:'OP03-097',name:'Uta',set:'Pillars of Strength',rarity:'SR',date:'2022-12-09',emoji:'🎤',color:'#C41E3A'},
+  {id:2,num:'OP03-098',name:'Uta (1000-Year Rain)',set:'Pillars of Strength',rarity:'SR',date:'2022-12-09',emoji:'🎵',color:'#8B0000'},
+  {id:3,num:'OP03-099',name:'Uta (Film Red)',set:'Pillars of Strength',rarity:'R',date:'2022-12-09',emoji:'🎼',color:'#D4AF37'},
+  {id:4,num:'OP03-100',name:"Uta's Song",set:'Pillars of Strength',rarity:'UC',date:'2022-12-09',emoji:'🎶',color:'#6A1B9A'},
+  {id:5,num:'OP03-101',name:'Uta Concert',set:'Pillars of Strength',rarity:'C',date:'2022-12-09',emoji:'🎸',color:'#1565C0'},
+  {id:6,num:'EB01-031',name:'Uta',set:'Extra Booster Memorial',rarity:'SEC',date:'2023-03-10',emoji:'⭐',color:'#880E4F'},
+  {id:7,num:'EB01-032',name:'Uta (Wanted)',set:'Extra Booster Memorial',rarity:'SP',date:'2023-03-10',emoji:'📜',color:'#4A148C'},
+  {id:8,num:'PRB01-005',name:'Uta Promo',set:'Tournament Pack',rarity:'OP',date:'2023-06-01',emoji:'🏆',color:'#1B5E20'},
+  {id:9,num:'ST13-001',name:'Uta',set:'ST13 UTA Starter',rarity:'L',date:'2023-12-01',emoji:'👑',color:'#0D47A1'},
+  {id:10,num:'ST13-002',name:'Uta (Aggressive)',set:'ST13 UTA Starter',rarity:'UC',date:'2023-12-01',emoji:'⚡',color:'#1B5E20'},
+  {id:11,num:'ST13-003',name:'Uta (Defense)',set:'ST13 UTA Starter',rarity:'C',date:'2023-12-01',emoji:'🛡️',color:'#4A148C'},
+  {id:12,num:'ST13-004',name:'Uta (Support)',set:'ST13 UTA Starter',rarity:'C',date:'2023-12-01',emoji:'💫',color:'#1565C0'},
+  {id:13,num:'OP06-088',name:'Uta',set:'Wings of the Captain',rarity:'SR',date:'2023-09-22',emoji:'🦋',color:'#C41E3A'},
+  {id:14,num:'OP06-089',name:'Uta (Alt Art)',set:'Wings of the Captain',rarity:'SR',date:'2023-09-22',emoji:'🌹',color:'#8B0000'},
+  {id:15,num:'OP06-090',name:"Uta's Power",set:'Wings of the Captain',rarity:'R',date:'2023-09-22',emoji:'✨',color:'#D4AF37'},
+  {id:16,num:'P-010',name:'Uta (Special Promo)',set:'Film Red Special',rarity:'OP',date:'2022-08-06',emoji:'🎬',color:'#1B5E20'},
+  {id:17,num:'P-011',name:'Uta Live',set:'Film Red Special',rarity:'OP',date:'2022-08-06',emoji:'🎤',color:'#1B5E20'},
+  {id:18,num:'OP08-099',name:'Uta',set:'Two Legends',rarity:'SEC',date:'2024-03-01',emoji:'🌙',color:'#880E4F'},
+  {id:19,num:'OP08-100',name:'Uta (Full Art)',set:'Two Legends',rarity:'SP',date:'2024-03-01',emoji:'🌟',color:'#4A148C'},
+  {id:20,num:'OP08-101',name:"Uta's Melody",set:'Two Legends',rarity:'R',date:'2024-03-01',emoji:'🎼',color:'#E65100'},
+];
+
+let ownedMap = {};
+let dupMap = {};
+
+function loadStorage(){
+  try{
+    const o = localStorage.getItem('uta-owned');
+    const d = localStorage.getItem('uta-dups');
+    if(o) ownedMap = JSON.parse(o);
+    if(d) dupMap = JSON.parse(d);
+  }catch(e){}
+}
+function saveStorage(){
+  try{
+    localStorage.setItem('uta-owned', JSON.stringify(ownedMap));
+    localStorage.setItem('uta-dups', JSON.stringify(dupMap));
+  }catch(e){}
+}
+
+function rarityClass(r){ return 'r-'+(r||'C'); }
+
+function cardBg(card){
+  const m = {L:'#0D47A1',C:'#2E7D32',UC:'#6A1B9A',R:'#E65100',SR:'#8B0000',SEC:'#880E4F',SP:'#4A148C',OP:'#1B5E20'};
+  return m[card.rarity]||'#333';
+}
+
+function renderCardItem(card, mode){
+  const owned = ownedMap[card.id]||0;
+  const dup = dupMap[card.id]||0;
+  const isOwned = owned > 0;
+  const cls = isOwned ? 'owned' : (mode==='missing' ? 'missing-card' : '');
+  return `
+  <div class="card-item ${cls}" onclick="showModal(${card.id})">
+    ${isOwned?`<div class="owned-mark"><i class="ti ti-check"></i></div>`:''}
+    ${dup>0?`<div class="dup-badge">×${dup+1}</div>`:''}
+    <div class="card-img" style="background:${cardBg(card)}22">
+      <div class="card-img-inner">
+        <span style="font-size:40px">${card.emoji}</span>
+        <span style="font-size:9px;color:#fff8;font-family:'Cinzel',serif;letter-spacing:1px">${card.rarity}</span>
+      </div>
+    </div>
+    <div class="card-info">
+      <div class="card-num">${card.num}</div>
+      <div class="card-name">${card.name}</div>
+      <div class="card-set">${card.set}</div>
+      <span class="rarity-badge ${rarityClass(card.rarity)}">${card.rarity}</span>
+    </div>
+  </div>`;
+}
+
+function showModal(id){
+  const card = UTA_CARDS.find(c=>c.id===id);
+  if(!card) return;
+  const owned = ownedMap[card.id]||0;
+  const dup = dupMap[card.id]||0;
+  document.getElementById('modal-overlay')?.remove();
+  const el = document.createElement('div');
+  el.className='modal-overlay';
+  el.id='modal-overlay';
+  el.innerHTML=`
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">${card.name}</span>
+      <button class="btn btn-secondary" onclick="closeModal()" style="padding:6px 10px"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-img" style="background:${cardBg(card)}33;border:1px solid ${cardBg(card)}55">
+        <span style="font-size:64px">${card.emoji}</span>
+      </div>
+      <div class="modal-row"><span class="modal-key">Card Number</span><span class="modal-val" style="font-family:'Cinzel',serif">${card.num}</span></div>
+      <div class="modal-row"><span class="modal-key">ชุดการ์ด</span><span class="modal-val">${card.set}</span></div>
+      <div class="modal-row"><span class="modal-key">ความหายาก</span><span class="modal-val"><span class="rarity-badge ${rarityClass(card.rarity)}">${card.rarity}</span></span></div>
+      <div class="modal-row"><span class="modal-key">วันที่วางจำหน่าย</span><span class="modal-val">${card.date}</span></div>
+      <div class="modal-row"><span class="modal-key">สถานะ</span><span class="modal-val" style="color:${owned?'#D4AF37':'#888'}">${owned?'✓ มีแล้ว':'ยังไม่มี'}</span></div>
+      ${dup>0?`<div class="modal-row"><span class="modal-key">การ์ดซ้ำ</span><span class="modal-val" style="color:#FF6B7A">${dup} ใบซ้ำ</span></div>`:''}
+      <div class="modal-actions">
+        ${owned
+          ?`<button class="btn btn-secondary" style="flex:1" onclick="removeCard(${card.id})"><i class="ti ti-minus"></i> นำออก</button>`
+          :`<button class="btn btn-gold" style="flex:1" onclick="addCard(${card.id})"><i class="ti ti-plus"></i> เพิ่มในคอลเลกชัน</button>`}
+        <button class="btn btn-secondary" onclick="closeModal()" style="padding:10px 14px"><i class="ti ti-x"></i></button>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{ if(e.target===el) closeModal(); });
+}
+
+function closeModal(){ document.getElementById('modal-overlay')?.remove(); }
+
+function addCard(id){
+  if(ownedMap[id]){
+    dupMap[id]=(dupMap[id]||0)+1;
+    showToast('⚠️ การ์ดซ้ำ! บันทึกแล้ว','warning');
+  } else {
+    ownedMap[id]=1;
+    showToast('✓ เพิ่มการ์ดในคอลเลกชันแล้ว','success');
+  }
+  saveStorage();
+  closeModal();
+  refreshCurrentPage();
+}
+
+function removeCard(id){
+  delete ownedMap[id];
+  if(dupMap[id]) delete dupMap[id];
+  saveStorage();
+  showToast('ลบการ์ดออกแล้ว','warning');
+  closeModal();
+  refreshCurrentPage();
+}
+
+let currentPage='dashboard';
+function refreshCurrentPage(){ showPage(currentPage, true); }
+
+function showPage(page, noNav){
+  ['dashboard','collection','missing','upload'].forEach(p=>{
+    document.getElementById('page-'+p).style.display = p===page?'block':'none';
+    document.getElementById('nav-'+p).classList.toggle('active', p===page);
+  });
+  currentPage=page;
+  if(page==='dashboard') renderDashboard();
+  else if(page==='collection') renderCollection();
+  else if(page==='missing') renderMissing();
+  else if(page==='upload') renderUpload();
+}
+
+function renderDashboard(){
+  const total = UTA_CARDS.length;
+  const owned = Object.keys(ownedMap).length;
+  const missing = total - owned;
+  const pct = Math.round(owned/total*100);
+  const dups = Object.values(dupMap).reduce((a,b)=>a+b,0);
+
+  const rarityGroups = {};
+  UTA_CARDS.forEach(c=>{
+    if(!rarityGroups[c.rarity]) rarityGroups[c.rarity]={total:0,owned:0};
+    rarityGroups[c.rarity].total++;
+    if(ownedMap[c.id]) rarityGroups[c.rarity].owned++;
+  });
+
+  const rarityRows = Object.entries(rarityGroups).map(([r,d])=>`
+    <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span class="rarity-badge ${rarityClass(r)}" style="min-width:38px;text-align:center">${r}</span>
+      <div style="flex:1"><div style="background:var(--bg4);border-radius:999px;height:4px;overflow:hidden">
+        <div style="width:${Math.round(d.owned/d.total*100)}%;height:100%;background:var(--gold);border-radius:999px"></div>
+      </div></div>
+      <span style="font-size:12px;color:var(--text3);min-width:44px;text-align:right">${d.owned}/${d.total}</span>
+    </div>`).join('');
+
+  const recentCards = UTA_CARDS.filter(c=>ownedMap[c.id]).slice(-6).reverse();
+
+  document.getElementById('page-dashboard').innerHTML=`
+  <div class="stats-grid">
+    <div class="stat-card" style="--accent:var(--text3)">
+      <div class="stat-label">การ์ดทั้งหมด</div>
+      <div class="stat-num">${total}</div>
+      <div class="stat-sub">ในฐานข้อมูล</div>
+    </div>
+    <div class="stat-card" style="--accent:var(--gold)">
+      <div class="stat-label">มีแล้ว</div>
+      <div class="stat-num" style="color:var(--gold)">${owned}</div>
+      <div class="stat-sub">การ์ดที่ครอบครอง</div>
+    </div>
+    <div class="stat-card" style="--accent:#FF6B7A">
+      <div class="stat-label">ยังขาด</div>
+      <div class="stat-num" style="color:#FF6B7A">${missing}</div>
+      <div class="stat-sub">การ์ดที่ยังต้องการ</div>
+    </div>
+    <div class="stat-card" style="--accent:#CE93D8">
+      <div class="stat-label">การ์ดซ้ำ</div>
+      <div class="stat-num" style="color:#CE93D8">${dups}</div>
+      <div class="stat-sub">ใบที่ซ้ำกัน</div>
+    </div>
+  </div>
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-title">ความสมบูรณ์ของคอลเลกชัน</span>
+      <span class="progress-pct">${pct}%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog-bar" style="width:0%"></div>
+    </div>
+    <div class="progress-labels"><span>${owned} การ์ด</span><span>เป้าหมาย: ${total} การ์ด</span></div>
+  </div>
+  <div class="section-title">ความคืบหน้าตามความหายาก</div>
+  <div class="analysis-card">${rarityRows}</div>
+  <div class="section-title">การ์ดล่าสุดที่เพิ่ม</div>
+  ${recentCards.length
+    ? `<div class="card-grid">${recentCards.map(c=>renderCardItem(c,'collection')).join('')}</div>`
+    : `<div class="empty-state"><i class="ti ti-mood-empty"></i><p>ยังไม่มีการ์ด<br>คลิกการ์ดในหน้า "คอลเลกชัน" เพื่อเพิ่ม</p></div>`}`;
+  setTimeout(()=>{ document.getElementById('prog-bar').style.width=pct+'%'; },100);
+}
+
+let collFilter={search:'',rarity:'',set:''};
+function renderCollection(){
+  const sets = [...new Set(UTA_CARDS.map(c=>c.set))];
+  const rarities = [...new Set(UTA_CARDS.map(c=>c.rarity))];
+  let filtered = UTA_CARDS.filter(c=>{
+    const s = collFilter.search.toLowerCase();
+    if(s && !c.num.toLowerCase().includes(s) && !c.name.toLowerCase().includes(s)) return false;
+    if(collFilter.rarity && c.rarity!==collFilter.rarity) return false;
+    if(collFilter.set && c.set!==collFilter.set) return false;
+    return true;
+  });
+  document.getElementById('page-collection').innerHTML=`
+  <div class="section-title">คอลเลกชันทั้งหมด (${Object.keys(ownedMap).length}/${UTA_CARDS.length})</div>
+  <div class="filter-row">
+    <input class="filter-input" placeholder="ค้นหารหัสหรือชื่อการ์ด..." value="${collFilter.search}" oninput="collFilter.search=this.value;renderCollection()">
+    <select class="filter-select" onchange="collFilter.rarity=this.value;renderCollection()">
+      <option value="">ทุก Rarity</option>
+      ${rarities.map(r=>`<option value="${r}" ${collFilter.rarity===r?'selected':''}>${r}</option>`).join('')}
+    </select>
+    <select class="filter-select" onchange="collFilter.set=this.value;renderCollection()">
+      <option value="">ทุก Set</option>
+      ${sets.map(s=>`<option value="${s}" ${collFilter.set===s?'selected':''}>${s}</option>`).join('')}
+    </select>
+  </div>
+  <div style="font-size:12px;color:var(--text3);margin-bottom:12px">แสดง ${filtered.length} การ์ด · มีแล้ว ${filtered.filter(c=>ownedMap[c.id]).length} ใบ</div>
+  <div class="card-grid">${filtered.map(c=>renderCardItem(c,'collection')).join('')}</div>`;
+}
+
+function renderMissing(){
+  const missing = UTA_CARDS.filter(c=>!ownedMap[c.id]);
+  const rarityOrder = ['SEC','SP','SR','R','UC','C','L','OP'];
+  const sorted = [...missing].sort((a,b)=>rarityOrder.indexOf(a.rarity)-rarityOrder.indexOf(b.rarity));
+  const byRarity = {};
+  sorted.forEach(c=>{ if(!byRarity[c.rarity]) byRarity[c.rarity]=[]; byRarity[c.rarity].push(c); });
+  let html = `<div class="section-title">การ์ดที่ยังขาด (${missing.length} ใบ)</div>`;
+  if(!missing.length){
+    html+=`<div style="text-align:center;padding:60px;color:var(--gold)">
+      <i class="ti ti-trophy" style="font-size:64px;display:block;margin-bottom:16px"></i>
+      <span style="font-family:'Cinzel',serif;font-size:18px">Collection Complete!</span>
+      <p style="margin-top:8px;color:var(--text3)">คุณมีการ์ด Uta ครบทุกใบแล้ว!</p></div>`;
+  }
+  Object.entries(byRarity).forEach(([rarity,cards])=>{
+    html+=`<div style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+        <span class="rarity-badge ${rarityClass(rarity)}" style="font-size:11px">${rarity}</span>
+        <span style="font-size:12px;color:var(--text3)">${cards.length} ใบที่ยังขาด</span>
+      </div>
+      <div class="card-grid">${cards.map(c=>renderCardItem(c,'missing')).join('')}</div></div>`;
+  });
+  document.getElementById('page-missing').innerHTML=html;
+}
+
+function renderUpload(){
+  document.getElementById('page-upload').innerHTML=`
+  <div class="section-title">อัปโหลดและวิเคราะห์การ์ดด้วย AI</div>
+  <div class="upload-area" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+    <div class="upload-icon"><i class="ti ti-photo-up"></i></div>
+    <div class="upload-text">คลิกหรือลากไฟล์รูปการ์ดมาวางที่นี่</div>
+    <div class="upload-sub">รองรับ JPG, PNG, WEBP · Claude AI จะวิเคราะห์ข้อมูลบนการ์ดอัตโนมัติ</div>
+  </div>
+  <input type="file" id="file-input" accept="image/*" onchange="handleFileSelect(event)">
+  <div id="upload-result"></div>
+  <div class="section-title">เพิ่มการ์ดด้วยตนเอง</div>
+  <div class="analysis-card">
+    <div style="margin-bottom:12px">
+      <div class="analysis-label" style="margin-bottom:6px">เลือกการ์ด Uta</div>
+      <select class="filter-select" id="manual-num" style="width:100%;padding:10px 12px">
+        ${UTA_CARDS.map(c=>`<option value="${c.id}">${c.num} — ${c.name} (${c.rarity})</option>`).join('')}
+      </select>
+    </div>
+    <button class="btn btn-gold" onclick="manualAdd()"><i class="ti ti-plus"></i> เพิ่มในคอลเลกชัน</button>
+  </div>`;
+}
+
+function manualAdd(){
+  const id = parseInt(document.getElementById('manual-num').value);
+  addCard(id);
+}
+
+async function handleFileSelect(e){
+  const file = e.target.files[0];
+  if(file) await analyzeCard(file);
+}
+async function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('upload-area')?.classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if(file) await analyzeCard(file);
+}
+
+async function analyzeCard(file){
+  const resultDiv = document.getElementById('upload-result');
+  if(!resultDiv) return;
+  const reader = new FileReader();
+  reader.onload = async (e)=>{
+    const base64 = e.target.result.split(',')[1];
+    const imgSrc = e.target.result;
+    resultDiv.innerHTML=`
+    <div class="alert alert-info"><i class="ti ti-robot"></i> กำลังส่งรูปให้ Claude AI วิเคราะห์...</div>
+    <div class="ai-pulse"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div>
+    <span style="font-size:13px;color:var(--text2)">กำลังอ่านข้อมูลบนการ์ด...</span></div>`;
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:1000,
+          messages:[{role:'user',content:[
+            {type:'image',source:{type:'base64',media_type:file.type||'image/jpeg',data:base64}},
+            {type:'text',text:'Analyze this One Piece card game card image. Extract: card number (like OP03-097), card name, set name, rarity (L/C/UC/R/SR/SEC/SP/OP). Return ONLY valid JSON no markdown: {"cardNumber":"","cardName":"","setName":"","rarity":"","confidence":"high/medium/low"}. If not a card return {"error":"not a card"}.'}
+          ]}]
+        })
+      });
+      const data = await response.json();
+      const text = data.content?.map(i=>i.text||'').join('')||'';
+      let parsed;
+      try{ parsed = JSON.parse(text.replace(/```json|```/g,'').trim()); }
+      catch(e){ parsed = {error:'parse_error'}; }
+      if(parsed.error){
+        resultDiv.innerHTML=`<div class="alert alert-warn"><i class="ti ti-alert-triangle"></i> ไม่พบข้อมูลการ์ด One Piece ในรูปนี้</div>`;
+        return;
+      }
+      const matched = UTA_CARDS.find(c=>
+        c.num.toLowerCase()===(parsed.cardNumber||'').toLowerCase() ||
+        (parsed.cardName && c.name.toLowerCase().includes(parsed.cardName.toLowerCase()))
+      );
+      resultDiv.innerHTML=`
+      <div class="alert alert-success"><i class="ti ti-check"></i> วิเคราะห์สำเร็จ! ตรวจสอบข้อมูลด้านล่าง</div>
+      <div class="analysis-card">
+        <div class="analysis-img">
+          <img src="${imgSrc}" style="width:100%;height:100%;object-fit:contain;border-radius:6px" alt="การ์ดที่อัปโหลด">
+        </div>
+        <div class="analysis-grid">
+          <div class="analysis-field"><span class="analysis-label">Card Number</span><div class="analysis-val">${parsed.cardNumber||'ไม่พบ'}</div></div>
+          <div class="analysis-field"><span class="analysis-label">ชื่อการ์ด</span><div class="analysis-val">${parsed.cardName||'ไม่พบ'}</div></div>
+          <div class="analysis-field"><span class="analysis-label">ชุดการ์ด</span><div class="analysis-val">${parsed.setName||'ไม่พบ'}</div></div>
+          <div class="analysis-field"><span class="analysis-label">ความหายาก</span><div class="analysis-val"><span class="rarity-badge ${rarityClass(parsed.rarity||'C')}">${parsed.rarity||'?'}</span></div></div>
+        </div>
+        ${matched?`
+        <div class="alert alert-success" style="margin-top:8px"><i class="ti ti-database"></i> พบในฐานข้อมูล: <strong>${matched.name}</strong> (${matched.num}) ${ownedMap[matched.id]?'— จะบันทึกเป็นการ์ดซ้ำ':''}</div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-gold" onclick="addCard(${matched.id});renderUpload()"><i class="ti ti-check"></i> ยืนยันเพิ่ม</button>
+          <button class="btn btn-secondary" onclick="renderUpload()"><i class="ti ti-x"></i> ยกเลิก</button>
+        </div>`
+        :`<div class="alert alert-warn" style="margin-top:8px"><i class="ti ti-alert-triangle"></i> ไม่พบการ์ดนี้ในฐานข้อมูล Uta (อาจไม่ใช่การ์ด Uta หรือยังไม่ได้เพิ่มในระบบ)</div>`}
+      </div>`;
+    } catch(err){
+      resultDiv.innerHTML=`<div class="alert alert-warn"><i class="ti ti-wifi-off"></i> ไม่สามารถเชื่อมต่อ AI ได้ ลองใหม่อีกครั้ง</div>`;
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function showToast(msg, type){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+loadStorage();
+renderDashboard();
+</script>
+</body>
+</html>
